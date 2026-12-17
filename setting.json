@@ -1,0 +1,20 @@
+{
+  "title": "開発ダッシュボード",
+  "features": [
+    {
+      "id": "logs",
+      "title": "ログ閲覧",
+      "script": "static/features/logs.js",
+      "api": true,
+      "enabled": true
+    }
+  ],
+  "logs": {
+    "root": "./logs",
+    "extensions": [".log", ".txt"],
+    "recursive": true,
+    "maxFiles": 1000,
+    "previewBytes": 65536,
+    "tailPreview": true
+  }
+}
