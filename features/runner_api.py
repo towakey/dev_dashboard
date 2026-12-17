@@ -3,6 +3,7 @@
 import os
 import re
 import shlex
+import signal
 import subprocess
 import sys
 import time
@@ -101,6 +102,32 @@ def find_script(scripts, script_id):
     raise ValueError('setting.jsonにないスクリプトは実行できません')
 
 
+def process_options():
+    if os.name == 'nt':
+        return {'creationflags': getattr(subprocess, 'CREATE_NEW_PROCESS_GROUP', 0)}
+    return {'start_new_session': True}
+
+
+def kill_process_tree(process):
+    if os.name == 'nt':
+        try:
+            subprocess.call(
+                ['taskkill', '/F', '/T', '/PID', str(process.pid)],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL
+            )
+        except OSError:
+            pass
+        if process.poll() is None:
+            process.kill()
+        return
+    try:
+        os.killpg(process.pid, signal.SIGKILL)
+    except (ProcessLookupError, PermissionError):
+        if process.poll() is None:
+            process.kill()
+
+
 def run_script(query, config, base_dir):
     scripts = load_scripts(config, base_dir)
     script = find_script(scripts, query.get('id', [''])[0])
@@ -132,14 +159,15 @@ def run_script(query, config, base_dir):
         cwd=script['cwd'],
         stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE
+        stderr=subprocess.PIPE,
+        **process_options()
     )
     timed_out = False
     try:
         stdout, stderr = process.communicate(timeout=timeout)
     except subprocess.TimeoutExpired:
         timed_out = True
-        process.kill()
+        kill_process_tree(process)
         stdout, stderr = process.communicate()
 
     stdout_text = decode_output(stdout)
