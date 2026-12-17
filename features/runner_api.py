@@ -73,23 +73,6 @@ def split_args(text):
             i += 1
             continue
 
-        if char == '\\':
-            slash_count = 0
-            while i < len(text) and text[i] == '\\':
-                slash_count += 1
-                i += 1
-            if i < len(text) and text[i] == '"':
-                token.append('\\' * (slash_count // 2))
-                if slash_count % 2:
-                    token.append('"')
-                else:
-                    in_quotes = not in_quotes
-                i += 1
-            else:
-                token.append('\\' * slash_count)
-            has_token = True
-            continue
-
         if char == '"':
             in_quotes = not in_quotes
             has_token = True
