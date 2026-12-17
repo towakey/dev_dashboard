@@ -105,11 +105,18 @@
         listBody.textContent = '';
         visible.forEach(function (file) {
           var row = document.createElement('tr');
+          row.tabIndex = 0;
           if (file.path === selectedPath) row.className = 'selected';
           cell(row, file.path, 'file-path');
           cell(row, formatDate(file.modified), 'nowrap');
           cell(row, formatSize(file.size), 'nowrap size');
           row.onclick = function () { selectFile(file); };
+          row.onkeydown = function (event) {
+            if (event.key === 'Enter' || event.key === ' ' || event.keyCode === 13 || event.keyCode === 32) {
+              event.preventDefault();
+              selectFile(file);
+            }
+          };
           listBody.appendChild(row);
         });
         status.textContent = visible.length + ' / ' + files.length + ' 件';

@@ -147,8 +147,14 @@ body {
   cursor: pointer;
 }
 
-.log-table tbody tr:hover {
+.log-table tbody tr:hover,
+.log-table tbody tr:focus {
   background: #e3f2fd;
+}
+
+.log-table tbody tr:focus {
+  outline: 2px solid #64b5f6;
+  outline-offset: -2px;
 }
 
 .log-table tbody tr.selected {
