@@ -42,14 +42,11 @@ def list_files(config, base_dir):
     recursive = config.get('recursive', True)
     max_files = int(config.get('maxFiles', 1000))
     files = []
-    truncated = False
 
     if not os.path.isdir(root):
         return {'root': root, 'rootExists': False, 'files': [], 'truncated': False}
 
     def add_file(path):
-        if len(files) >= max_files:
-            return False
         if not allowed_file(path, exts):
             return True
         try:
@@ -65,24 +62,20 @@ def list_files(config, base_dir):
         return True
 
     if recursive:
-        stop = False
         for dirpath, dirnames, filenames in os.walk(root):
             dirnames.sort()
             for filename in sorted(filenames):
-                if not add_file(os.path.join(dirpath, filename)):
-                    truncated = True
-                    stop = True
-                    break
-            if stop:
-                break
+                add_file(os.path.join(dirpath, filename))
     else:
         for filename in sorted(os.listdir(root)):
             path = os.path.join(root, filename)
-            if os.path.isfile(path) and not add_file(path):
-                truncated = True
-                break
+            if os.path.isfile(path):
+                add_file(path)
 
     files.sort(key=lambda x: x['modified'], reverse=True)
+    truncated = len(files) > max_files
+    if truncated:
+        files = files[:max_files]
     return {'root': root, 'rootExists': True, 'files': files, 'truncated': truncated}
 
 

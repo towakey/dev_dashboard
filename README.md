@@ -42,7 +42,7 @@ Windowsパスは例として `C:/logs/app` のように `/` 区切りで書く�
 - `root`: ログフォルダ。相対パスは配置フォルダ基準
 - `extensions`: 一覧に出す拡張子
 - `recursive`: サブフォルダも見るか
-- `maxFiles`: 一覧の最大件数。重いサーバでは小さくする
+- `maxFiles`: 一覧に返す最大件数。更新日が新しいものが優先される
 - `previewBytes`: 簡易表示する最大バイト数
 - `tailPreview`: 大きいファイルで末尾を表示する。`false`なら先頭を表示
 
