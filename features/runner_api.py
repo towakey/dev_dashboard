@@ -2,7 +2,6 @@
 
 import os
 import re
-import shlex
 import signal
 import subprocess
 import sys
@@ -58,18 +57,56 @@ def public_script(script):
 
 
 def split_args(text):
-    if not text.strip():
-        return []
-    lexer = shlex.shlex(text, posix=False)
-    lexer.whitespace_split = True
-    lexer.commenters = ''
     args = []
-    for token in lexer:
-        if len(token) >= 2 and token[0] == '"' and token[-1] == '"':
-            token = token[1:-1]
-        if '\x00' in token:
+    token = []
+    in_quotes = False
+    has_token = False
+    i = 0
+
+    while i < len(text):
+        char = text[i]
+        if char.isspace() and not in_quotes:
+            if has_token:
+                args.append(''.join(token))
+                token = []
+                has_token = False
+            i += 1
+            continue
+
+        if char == '\\':
+            slash_count = 0
+            while i < len(text) and text[i] == '\\':
+                slash_count += 1
+                i += 1
+            if i < len(text) and text[i] == '"':
+                token.append('\\' * (slash_count // 2))
+                if slash_count % 2:
+                    token.append('"')
+                else:
+                    in_quotes = not in_quotes
+                i += 1
+            else:
+                token.append('\\' * slash_count)
+            has_token = True
+            continue
+
+        if char == '"':
+            in_quotes = not in_quotes
+            has_token = True
+            i += 1
+            continue
+
+        token.append(char)
+        has_token = True
+        i += 1
+
+    if in_quotes:
+        raise ValueError('引き数のダブルクォートが閉じていません')
+    if has_token:
+        args.append(''.join(token))
+    for arg in args:
+        if '\x00' in arg:
             raise ValueError('引き数にNUL文字は使えません')
-        args.append(token)
     return args
 
 
