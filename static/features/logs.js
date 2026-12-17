@@ -100,6 +100,20 @@
         });
       }
 
+      function refreshSelectedFile() {
+        if (!selectedPath) return;
+        for (var i = 0; i < files.length; i++) {
+          if (files[i].path === selectedPath) {
+            selectFile(files[i]);
+            return;
+          }
+        }
+        selectedPath = null;
+        previewTitle.textContent = 'ログ未選択';
+        previewMeta.textContent = '';
+        previewContent.textContent = '選択していたファイルが見つかりません。';
+      }
+
       function renderList() {
         var visible = visibleFiles();
         listBody.textContent = '';
@@ -132,6 +146,7 @@
             return;
           }
           renderList();
+          refreshSelectedFile();
           if (data.truncated) {
             status.textContent += '（maxFilesに達したため一部省略）';
           }
