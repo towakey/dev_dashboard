@@ -86,12 +86,44 @@ def list_files(config, base_dir):
     return {'root': root, 'rootExists': True, 'files': files, 'truncated': truncated}
 
 
+def trim_utf8_boundary(data):
+    start = 0
+    end = len(data)
+    while start < end and 0x80 <= data[start] <= 0xbf:
+        start += 1
+    for i in range(max(start, end - 4), end):
+        b = data[i]
+        if 0xc2 <= b <= 0xdf:
+            length = 2
+        elif 0xe0 <= b <= 0xef:
+            length = 3
+        elif 0xf0 <= b <= 0xf4:
+            length = 4
+        else:
+            continue
+        if i + length > end:
+            end = i
+            break
+    return data[start:end]
+
+
 def decode_text(data):
-    for encoding in ('utf-8', 'cp932'):
+    try:
+        return data.decode('utf-8'), 'utf-8'
+    except UnicodeDecodeError:
+        pass
+
+    trimmed = trim_utf8_boundary(data)
+    if trimmed != data:
         try:
-            return data.decode(encoding), encoding
+            return trimmed.decode('utf-8'), 'utf-8'
         except UnicodeDecodeError:
             pass
+
+    try:
+        return data.decode('cp932'), 'cp932'
+    except UnicodeDecodeError:
+        pass
     return data.decode('utf-8', 'replace'), 'utf-8'
 
 
