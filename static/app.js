@@ -18,6 +18,7 @@
     };
     if (method === 'POST') {
       xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded; charset=utf-8');
+      xhr.setRequestHeader('X-Dev-Dashboard', '1');
     }
     xhr.send(body || null);
   }

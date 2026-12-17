@@ -168,5 +168,7 @@ def handle(action, query, config, base_dir):
             'timeoutSeconds': min(max(int(config.get('timeoutSeconds', 30)), 1), 300)
         }
     if action == 'run':
+        if query.get('_method', ['GET'])[0] != 'POST':
+            raise ValueError('スクリプト実行はPOSTのみです')
         return run_script(query, config, base_dir)
     raise ValueError('未対応のactionです: ' + action)

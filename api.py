@@ -51,8 +51,10 @@ def find_feature(settings, feature_id):
 
 
 def read_query():
+    method = os.environ.get('REQUEST_METHOD', 'GET').upper()
     query = parse_qs(os.environ.get('QUERY_STRING', ''), keep_blank_values=True)
-    if os.environ.get('REQUEST_METHOD', 'GET').upper() == 'POST':
+    query['_method'] = [method]
+    if method == 'POST':
         try:
             length = int(os.environ.get('CONTENT_LENGTH', '0') or '0')
         except ValueError:
@@ -68,6 +70,8 @@ def read_query():
 def main():
     try:
         settings = load_settings()
+        if os.environ.get('REQUEST_METHOD', 'GET').upper() == 'POST' and os.environ.get('HTTP_X_DEV_DASHBOARD') != '1':
+            raise ValueError('ダッシュボード以外からのPOSTは受け付けません')
         if settings.get('requireAuthenticatedUser', True) and not (os.environ.get('REMOTE_USER') or os.environ.get('AUTH_USER')):
             raise ValueError('認証済みユーザーでのみ利用できます')
         query = read_query()
