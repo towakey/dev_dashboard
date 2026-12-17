@@ -1,5 +1,6 @@
 {
   "title": "開発ダッシュボード",
+  "requireAuthenticatedUser": true,
   "features": [
     {
       "id": "logs",

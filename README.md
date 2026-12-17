@@ -10,11 +10,14 @@
 
 Windowsパスは例として `C:/logs/app` のように `/` 区切りで書くのが簡単です。
 
+初期設定ではIIS側の認証済みユーザーだけがAPIを使えます。匿名アクセスだけのサイトに置く場合は、`requireAuthenticatedUser` を `false` にする前にアクセス範囲を確認してください。
+
 ## setting.json
 
 ```json
 {
   "title": "開発ダッシュボード",
+  "requireAuthenticatedUser": true,
   "features": [
     {
       "id": "logs",
@@ -35,6 +38,7 @@ Windowsパスは例として `C:/logs/app` のように `/` 区切りで書く�
 }
 ```
 
+- `requireAuthenticatedUser`: `true`ならIISの認証済みユーザーだけAPIを使える
 - `root`: ログフォルダ。相対パスは配置フォルダ基準
 - `extensions`: 一覧に出す拡張子
 - `recursive`: サブフォルダも見るか

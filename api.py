@@ -53,6 +53,8 @@ def find_feature(settings, feature_id):
 def main():
     try:
         settings = load_settings()
+        if settings.get('requireAuthenticatedUser', True) and not (os.environ.get('REMOTE_USER') or os.environ.get('AUTH_USER')):
+            raise ValueError('認証済みユーザーでのみ利用できます')
         query = parse_qs(os.environ.get('QUERY_STRING', ''), keep_blank_values=True)
         feature_id = first(query, 'feature')
         action = first(query, 'action')
