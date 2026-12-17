@@ -57,7 +57,7 @@ def list_files(config, base_dir):
             'path': rel_path(root, path),
             'name': os.path.basename(path),
             'size': st.st_size,
-            'modified': int(st.st_mtime)
+            'modified': st.st_mtime
         })
         return True
 
@@ -155,7 +155,7 @@ def preview_file(query, config, base_dir):
         'path': rel_path(root, path),
         'name': os.path.basename(path),
         'size': size,
-        'modified': int(os.path.getmtime(path)),
+        'modified': os.path.getmtime(path),
         'encoding': encoding,
         'truncated': truncated,
         'tail': bool(tail and truncated),
