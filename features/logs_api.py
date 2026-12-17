@@ -7,11 +7,11 @@ def resolve_root(config, base_dir):
     root = config.get('root', './logs')
     if not os.path.isabs(root):
         root = os.path.join(base_dir, root)
-    return os.path.abspath(root)
+    return os.path.realpath(root)
 
 
 def norm(path):
-    return os.path.normcase(os.path.abspath(path))
+    return os.path.normcase(os.path.realpath(path))
 
 
 def is_inside(root, path):
