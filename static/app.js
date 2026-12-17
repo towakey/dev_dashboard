@@ -1,9 +1,10 @@
 (function () {
   var registry = [];
 
-  function xhrText(url, callback) {
+  function xhrText(url, callback, method, body) {
     var xhr = new XMLHttpRequest();
-    xhr.open('GET', url, true);
+    method = method || 'GET';
+    xhr.open(method, url, true);
     xhr.onreadystatechange = function () {
       if (xhr.readyState !== 4) return;
       if (xhr.status >= 200 && xhr.status < 300) {
@@ -15,7 +16,10 @@
     xhr.onerror = function () {
       callback(new Error('通信エラー'));
     };
-    xhr.send(null);
+    if (method === 'POST') {
+      xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded; charset=utf-8');
+    }
+    xhr.send(body || null);
   }
 
   function parseJson(text) {
@@ -36,11 +40,17 @@
     register: function (feature) {
       registry.push(feature);
     },
-    api: function (feature, action, params, onSuccess, onError) {
+    api: function (feature, action, params, onSuccess, onError, method) {
       params = params || {};
       params.feature = feature;
       params.action = action;
-      xhrText('api.py?' + queryString(params), function (err, text) {
+      var url = 'api.py?' + queryString(params);
+      var body = null;
+      if (method === 'POST') {
+        url = 'api.py';
+        body = queryString(params);
+      }
+      xhrText(url, function (err, text) {
         if (err) {
           onError('API通信に失敗しました: ' + err.message);
           return;
@@ -57,7 +67,7 @@
           return;
         }
         onSuccess(response.data);
-      });
+      }, method, body);
     }
   };
 

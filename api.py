@@ -50,12 +50,27 @@ def find_feature(settings, feature_id):
     return None
 
 
+def read_query():
+    query = parse_qs(os.environ.get('QUERY_STRING', ''), keep_blank_values=True)
+    if os.environ.get('REQUEST_METHOD', 'GET').upper() == 'POST':
+        try:
+            length = int(os.environ.get('CONTENT_LENGTH', '0') or '0')
+        except ValueError:
+            length = 0
+        stream = sys.stdin.buffer if hasattr(sys.stdin, 'buffer') else sys.stdin
+        body = stream.read(length)
+        if isinstance(body, bytes):
+            body = body.decode('utf-8')
+        query.update(parse_qs(body, keep_blank_values=True))
+    return query
+
+
 def main():
     try:
         settings = load_settings()
         if settings.get('requireAuthenticatedUser', True) and not (os.environ.get('REMOTE_USER') or os.environ.get('AUTH_USER')):
             raise ValueError('認証済みユーザーでのみ利用できます')
-        query = parse_qs(os.environ.get('QUERY_STRING', ''), keep_blank_values=True)
+        query = read_query()
         feature_id = first(query, 'feature')
         action = first(query, 'action')
 
