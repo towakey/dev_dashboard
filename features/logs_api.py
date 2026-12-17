@@ -79,11 +79,14 @@ def list_files(config, base_dir):
     return {'root': root, 'rootExists': True, 'files': files, 'truncated': truncated}
 
 
-def trim_utf8_boundary(data):
+def trim_utf8_boundary(data, trim_start=False, trim_end=False):
     start = 0
     end = len(data)
-    while start < end and 0x80 <= data[start] <= 0xbf:
-        start += 1
+    if trim_start:
+        while start < end and 0x80 <= data[start] <= 0xbf:
+            start += 1
+    if not trim_end:
+        return data[start:end]
     for i in range(max(start, end - 4), end):
         b = data[i]
         if 0xc2 <= b <= 0xdf:
@@ -100,13 +103,13 @@ def trim_utf8_boundary(data):
     return data[start:end]
 
 
-def decode_text(data):
+def decode_text(data, trim_start=False, trim_end=False):
     try:
         return data.decode('utf-8'), 'utf-8'
     except UnicodeDecodeError:
         pass
 
-    trimmed = trim_utf8_boundary(data)
+    trimmed = trim_utf8_boundary(data, trim_start, trim_end)
     if trimmed != data:
         try:
             return trimmed.decode('utf-8'), 'utf-8'
@@ -147,7 +150,7 @@ def preview_file(query, config, base_dir):
         else:
             data = f.read(preview_bytes)
 
-    text, encoding = decode_text(data)
+    text, encoding = decode_text(data, bool(tail and truncated), truncated)
     return {
         'path': rel_path(root, path),
         'name': os.path.basename(path),
