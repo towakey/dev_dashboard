@@ -1,0 +1,51 @@
+{
+  "title": "開発ダッシュボード",
+  "requireAuthenticatedUser": true,
+  "features": [
+    {
+      "id": "logs",
+      "title": "ログ閲覧",
+      "script": "static/features/logs.js",
+      "api": true,
+      "enabled": true
+    },
+    {
+      "id": "runner",
+      "title": "スクリプト実行",
+      "script": "static/features/runner.js",
+      "api": true,
+      "enabled": true
+    }
+  ],
+  "logs": {
+    "root": "./logs",
+    "extensions": [".log", ".txt"],
+    "recursive": true,
+    "maxFiles": 1000,
+    "previewBytes": 65536,
+    "tailPreview": true
+  },
+  "runner": {
+    "timeoutSeconds": 30,
+    "maxOutputChars": 20000,
+    "maxArgsChars": 4000,
+    "scripts": [
+      {
+        "id": "sample-python",
+        "name": "サンプルPython",
+        "type": "python",
+        "path": "scripts/sample.py",
+        "description": "引き数をそのまま表示する動作確認用スクリプト",
+        "defaultArgs": "--test 1"
+      },
+      {
+        "id": "sample-bat",
+        "name": "サンプルBAT",
+        "type": "bat",
+        "path": "scripts/sample.bat",
+        "description": "BAT実行の動作確認用スクリプト",
+        "defaultArgs": ""
+      }
+    ]
+  }
+}
