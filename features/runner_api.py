@@ -122,7 +122,7 @@ def run_script(query, config, base_dir):
         if os.name != 'nt':
             raise ValueError('BATファイルの実行はWindowsのみです')
         validate_bat_args(args)
-        command = [os.environ.get('COMSPEC', 'cmd.exe'), '/d', '/s', '/c', script['path']] + args
+        command = [script['path']] + args
 
     timeout = min(max(int(config.get('timeoutSeconds', 30)), 1), 300)
     max_output_chars = min(max(int(config.get('maxOutputChars', 20000)), 1000), 100000)
